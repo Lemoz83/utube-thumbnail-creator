@@ -31,7 +31,9 @@ form.addEventListener('submit', async (e) => {
 
   try {
     const res = await fetch('/generate', { method: 'POST', body: data, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const json = await res.json();
+    const raw = await res.text();
+    let json = {};
+    try { json = JSON.parse(raw); } catch (e) { throw new Error('Unexpected server response. Please refresh and try again.'); }
     if (!res.ok || !json.status) throw new Error(json.message || Object.values(json.errors || {}).join('\n') || 'Generation failed');
 
     document.getElementById('resultSection').classList.remove('d-none');

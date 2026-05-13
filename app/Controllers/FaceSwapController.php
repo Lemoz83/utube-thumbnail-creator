@@ -105,11 +105,15 @@ class FaceSwapController extends BaseController
             throw PageNotFoundException::forPageNotFound();
         }
 
-        $response = $this->response->download($path, null);
-        if ($inline) {
-            $response->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"');
+        if (! $inline) {
+            return $this->response->download($path, null)->setFileName($filename);
         }
 
-        return $response;
+        $mime = mime_content_type($path) ?: 'application/octet-stream';
+
+        return $this->response
+            ->setHeader('Content-Type', $mime)
+            ->setHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
+            ->setBody((string) file_get_contents($path));
     }
 }
